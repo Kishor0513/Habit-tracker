@@ -3839,7 +3839,7 @@ button, input, select, textarea {
   border: 1px solid transparent;
   border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font: inherit;
   font-size: 11px;
   font-weight: 600;
@@ -3857,6 +3857,11 @@ button, input, select, textarea {
 .themeSegment.isActive {
   border-color: var(--brand-border);
   background: var(--brand-soft);
+  color: var(--brand);
+}
+
+/* Ensure text visibility when segment is active but brand-soft is light */
+.themeSegment.isActive:hover {
   color: var(--brand);
 }
 
