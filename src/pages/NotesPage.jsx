@@ -358,11 +358,11 @@ export default function NotesPage() {
 								data-placeholder="Start writing…"
 							/>
 							<div className="notesEditorFooter">
-								<div className="row gap-sm flex-wrap">
+								<div className="row gap-sm">
 									<button className={`iconBtn ${draft?.pinned ? 'isPinned' : ''}`} type="button" title="Pin note" onClick={() => patchNote({ pinned: !draft.pinned })}><AppIcon name="pin" size={15} /></button>
-									<button className={`iconBtn ${draft?.favorite ? 'isPinned' : ''}`} type="button" title="Favorite note" onClick={() => patchNote({ favorite: !draft.favorite })}>♥</button>
+									<button className={`iconBtn ${draft?.favorite ? 'isPinned' : ''}`} type="button" title="Favorite note" onClick={() => patchNote({ favorite: !draft.favorite })}><AppIcon name="heart" size={15} /></button>
 									<button className="iconBtn" type="button" title="Archive note" onClick={() => patchNote({ archivedAt: draft.archivedAt ? null : new Date().toISOString() })}><AppIcon name="archive" size={15} /></button>
-									<button className={`iconBtn ${selected.deletedAt ? 'isPinned' : ''}`} type="button" title={selected.deletedAt ? "Restore note" : "Move to trash"} onClick={() => selected.deletedAt ? restoreNote(selected) : removeNote()}><AppIcon name={selected.deletedAt ? "pin" : "trash"} size={15} /></button>
+									<button className={`iconBtn ${selected.deletedAt ? 'isPinned' : ''}`} type="button" title={selected.deletedAt ? "Restore note" : "Move to trash"} onClick={() => selected.deletedAt ? restoreNote(selected) : removeNote()}><AppIcon name={selected.deletedAt ? "archive" : "trash"} size={15} /></button>
 									<input
 										className="input notesTagInput"
 										value={(draft?.tags ?? []).join(', ')}

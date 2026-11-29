@@ -1301,6 +1301,17 @@ button, input, select, textarea {
   color: var(--text-primary);
 }
 
+.iconBtn.isPinned {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--text-on-brand);
+}
+
+.iconBtn.isPinned:hover {
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+}
+
 .playBtn {
   width: 44px;
   height: 44px;
