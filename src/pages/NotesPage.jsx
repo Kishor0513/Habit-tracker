@@ -95,6 +95,13 @@ export default function NotesPage() {
 	const selected = noteRecords.find((note) => note.id === selectedId) ??
 		(draft?.id === selectedId ? draft : null);
 
+	// Auto-select first note if available and none selected
+	useEffect(() => {
+		if (!selectedId && notes.length > 0 && !loading) {
+			setSelectedId(notes[0].id);
+		}
+	}, [notes, selectedId, loading]);
+
 	useEffect(() => {
 		const note = noteRecords.find((item) => item.id === selectedId);
 		if (!note) {
