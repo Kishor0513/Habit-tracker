@@ -88,36 +88,23 @@ export default function FinancePage() {
 	}
 
 	const saveTransaction = async () => {
+		if (!form.accountId) {
+			alert('Please select an account');
+			return;
+		}
 		if (!form.amountMinor && !form.description) return;
-		const saved = await life.upsertTransaction({
-			...form,
-			id: editing === 'new' ? undefined : editing,
-		});
-		setEditing(null);
-		refresh();
-		return saved;
-	};
-
-	const saveAccount = async () => {
-		if (!accountForm.name.trim()) return;
-		await life.upsertAccount({
-			...accountForm,
-			name: accountForm.name.trim(),
-			id: editingAccount === 'new' ? undefined : editingAccount,
-		});
-		setEditingAccount(null);
-		refresh();
-	};
-
-	const removeTransaction = async (transaction) => {
-		await life.deleteTransaction(transaction.id);
-		refresh();
-	};
-
-	const removeAccount = async (account) => {
-		if (!window.confirm(`Delete account “${account.name}”? Transactions will be kept but unlinked.`)) return;
-		await life.deleteAccount(account.id);
-		refresh();
+		setSaving(true);
+		try {
+			const saved = await life.upsertTransaction({
+				...form,
+				id: editing === 'new' ? undefined : editing,
+			});
+			setEditing(null);
+			refresh();
+			return saved;
+		} finally {
+			setSaving(false);
+		}
 	};
 
 	const generateRecurring = async (rule) => {
@@ -211,20 +198,51 @@ export default function FinancePage() {
 						</div>
 
 						<div className="card premiumPanel">
-							<div className="premiumPanelHeader"><h3 className="premiumPanelTitle">Budgets this month</h3></div>
+							<div className="premiumPanelHeader"><h3 className="premiumPanelTitle">Finance Insights</h3></div>
 							<div className="list">
-								{budgets.map((budget, index) => (
-									<div className="spendRow" key={`${budget.id ?? budget.category}-${index}`}>
-										<div className="row between">
-											<span className="label">{budget.category}</span>
-											<span className="value">{formatMinor(budget.spentMinor, currency)} / {formatMinor(budget.amountMinor, currency)}</span>
+								{spend.length > 0 ? (
+									<>
+										<div className="spendRow">
+											<div className="subtle">Biggest expense category</div>
+											<div className="row between">
+												<strong style={{ fontSize: 18 }}>{spend[0].category}</strong>
+												<span className="dangerText">{formatMinor(spend[0].amountMinor, currency)}</span>
+											</div>
 										</div>
-										<div className="sectionProgress"><div className="sectionProgressFill" style={{ width: `${Math.min(100, budget.percent)}%` }} /></div>
-									</div>
-								))}
-								{budgets.length === 0 && <div className="emptyPanelState">No budgets yet — create one to keep spending visible.</div>}
+										<div className="spendRow mt-md">
+											<div className="subtle">Suggestion</div>
+											<p className="mt-xs">
+												{spend[0].amountMinor > totals.incomeMinor * 0.3 
+													? `Your ${spend[0].category} spending is over 30% of your income. Consider cutting back here.`
+													: `Keep tracking! Your spending is well distributed across categories.`}
+											</p>
+										</div>
+									</>
+								) : (
+									<div className="emptyPanelState">Add transactions to see insights.</div>
+								)}
 							</div>
 						</div>
+					</div>
+
+					<div className="card premiumPanel">
+						<div className="premiumPanelHeader"><h3 className="premiumPanelTitle">Budgets this month</h3></div>
+						<div className="grid three gap-md">
+							{budgets.map((budget, index) => (
+								<div className="budgetCard" key={`${budget.id ?? budget.category}-${index}`}>
+									<div className="row between mb-xs">
+										<span className="label">{budget.category}</span>
+										<span className={`value ${budget.percent > 100 ? 'dangerText' : ''}`}>{budget.percent}%</span>
+									</div>
+									<div className="sectionProgress"><div className="sectionProgressFill" style={{ width: `${Math.min(100, budget.percent)}%`, background: budget.percent > 100 ? 'var(--danger)' : 'var(--brand)' }} /></div>
+									<div className="row between mt-xs subtle" style={{ fontSize: 11 }}>
+										<span>{formatMinor(budget.spentMinor, currency)}</span>
+										<span>of {formatMinor(budget.amountMinor, currency)}</span>
+									</div>
+								</div>
+							))}
+						</div>
+						{budgets.length === 0 && <div className="emptyPanelState">No budgets yet — create one to keep spending visible.</div>}
 					</div>
 				</div>
 			)}
@@ -441,6 +459,114 @@ export default function FinancePage() {
 								placeholder="Optional note..."
 							/>
 						</div>
+					</div>
+				</Modal>
+			)}
+
+			{editing && (
+				<Modal
+					title={editing === 'new' ? 'New Transaction' : 'Edit Transaction'}
+					onClose={() => setEditing(null)}
+					actions={
+						<>
+							<button className="btn primary" onClick={saveTransaction} disabled={saving}>
+								{saving ? 'Saving...' : 'Save'}
+							</button>
+							<button className="btn ghost" onClick={() => setEditing(null)}>
+								Cancel
+							</button>
+						</>
+					}
+				>
+					<div className="row gap-sm">
+						<div className="col-12">
+							<label className="subtle">Account</label>
+							<select
+								className="input"
+								value={form.accountId}
+								onChange={(e) => setForm({ ...form, accountId: e.target.value })}
+								required
+							>
+								<option value="">Select Account</option>
+								{data.accounts.map(acc => (
+									<option key={acc.id} value={acc.id}>{acc.name} ({acc.currency})</option>
+								))}
+							</select>
+						</div>
+						<div className="col-6">
+							<label className="subtle">Type</label>
+							<select
+								className="input"
+								value={form.type}
+								onChange={(e) => setForm({ ...form, type: e.target.value })}
+							>
+								<option value="expense">Expense</option>
+								<option value="income">Income</option>
+								<option value="transfer">Transfer</option>
+							</select>
+						</div>
+						<div className="col-6">
+							<label className="subtle">Category</label>
+							<select
+								className="input"
+								value={form.category}
+								onChange={(e) => setForm({ ...form, category: e.target.value })}
+							>
+								<option value="Other">Other</option>
+								<option value="Food">Food</option>
+								<option value="Rent">Rent</option>
+								<option value="Salary">Salary</option>
+								<option value="Entertainment">Entertainment</option>
+								<option value="Transport">Transport</option>
+								<option value="Health">Health</option>
+								<option value="Shopping">Shopping</option>
+							</select>
+						</div>
+						<div className="col-6">
+							<label className="subtle">Amount (Minor)</label>
+							<input
+								className="input"
+								type="number"
+								value={form.amountMinor}
+								onChange={(e) => setForm({ ...form, amountMinor: Number(e.target.value) })}
+								placeholder="50000"
+							/>
+							<span className="subtle">100 = 1.00 unit</span>
+						</div>
+						<div className="col-6">
+							<label className="subtle">Date</label>
+							<input
+								className="input"
+								type="date"
+								value={form.date}
+								onChange={(e) => setForm({ ...form, date: e.target.value })}
+							/>
+						</div>
+						<div className="col-12">
+							<label className="subtle">Description</label>
+							<input
+								className="input"
+								type="text"
+								value={form.description}
+								onChange={(e) => setForm({ ...form, description: e.target.value })}
+								placeholder="e.g. Weekly Groceries"
+							/>
+						</div>
+						{form.type === 'transfer' && (
+							<div className="col-12">
+								<label className="subtle">To Account</label>
+								<select
+									className="input"
+									value={form.toAccountId}
+									onChange={(e) => setForm({ ...form, toAccountId: e.target.value })}
+								>
+									<option value="">Select Target Account</option>
+									{data.accounts.filter(a => a.id !== form.accountId).map(acc => (
+										<option key={acc.id} value={acc.id}>{acc.name} ({acc.currency})</option>
+									))}
+								</select>
+							</div>
+						)}
 					</div>
 				</Modal>
 			)}
