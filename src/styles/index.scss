@@ -3821,9 +3821,9 @@ button, input, select, textarea {
 
 .themeSegments {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
-  padding: 4px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--bg-surface);
@@ -3860,9 +3860,108 @@ button, input, select, textarea {
   color: var(--brand);
 }
 
-/* Ensure text visibility when segment is active but brand-soft is light */
-.themeSegment.isActive:hover {
+/* Popover menu improvements */
+.profileMenu .popoverBody {
+  padding: 0;
+}
+
+.profileMenu .popoverItem {
+  padding: 10px 12px;
+}
+
+.profileMenu .themeSegments {
+  margin: 8px 0;
+}
+
+.popoverLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 8px 12px 4px;
+}
+
+.profileHeader {
+  padding: 12px 12px 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profileAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--brand-soft);
   color: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.profileHeader .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profileHeader strong {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.profileHeader .subtle {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.notificationsPanel .popoverBody {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.notificationIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.notificationIcon.tone-info {
+  background: rgba(var(--info-rgb, 59, 130, 246), 0.15);
+  color: var(--info, #3b82f6);
+}
+
+.notificationIcon.tone-success {
+  background: rgba(var(--success-rgb, 16, 185, 129), 0.15);
+  color: var(--success, #10b981);
+}
+
+.notificationIcon.tone-warning {
+  background: rgba(var(--warning-rgb, 245, 158, 11), 0.15);
+  color: var(--warning, #f59e0b);
+}
+
+.notificationIcon.tone-danger {
+  background: rgba(var(--danger-rgb, 239, 68, 68), 0.15);
+  color: var(--danger, #ef4444);
+}
+
+.notificationTitle {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.notificationCopy .subtle {
+  font-size: 12px;
 }
 
 .popoverScrim {
