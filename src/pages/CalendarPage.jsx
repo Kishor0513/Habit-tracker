@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react';
-import { addDays, isoToday, startOfISOWeek } from '../lib/date.js';
+import { addDays, isoToday, startOfISOWeek, formatMonthYear } from '../lib/date.js';
 import { isDueOn } from '../lib/habits.js';
 import { useLifeData } from '../state/useLifeData.js';
 
 function buildMonth(anchor) {
 	const [year, month] = anchor.slice(0, 7).split('-').map(Number);
-	const first = new Date(year, month - 1, 1);
-	const start = addDays(isoToday(), -30); // fallback not used; compute properly
 	const monday = startOfISOWeek(`${year}-${String(month).padStart(2, '0')}-01`);
 	return Array.from({ length: 42 }, (_, index) => addDays(monday, index));
 }
@@ -51,15 +49,15 @@ export default function CalendarPage() {
 					<p className="subtle">Tasks, habits and invoice due dates in one place.</p>
 				</div>
 				<div className="row gap-sm">
-					<button className="btn" type="button" onClick={() => moveMonth(-1)}>←</button>
-					<button className="btn ghost" type="button" onClick={() => setAnchor(isoToday())}>Today</button>
-					<button className="btn" type="button" onClick={() => moveMonth(1)}>→</button>
+					<button className="iconBtn" type="button" onClick={() => moveMonth(-1)} title="Previous month"><AppIcon name="chevron-left" size={18} /></button>
+					<button className="btn ghost sm" type="button" onClick={() => setAnchor(isoToday())}>Today</button>
+					<button className="iconBtn" type="button" onClick={() => moveMonth(1)} title="Next month"><AppIcon name="chevron-right" size={18} /></button>
 				</div>
 			</div>
 
 			<div className="calendarWrap card premiumPanel">
 				<div className="calendarToolbar">
-					<strong>{new Date(anchor).toLocaleDateString([], { month: 'long', year: 'numeric' })}</strong>
+					<strong>{formatMonthYear(anchor)}</strong>
 				</div>
 				<div className="calendarGrid">
 					{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (

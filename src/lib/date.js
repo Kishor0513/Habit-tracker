@@ -42,3 +42,9 @@ export function lastNDays(n, endIso = isoToday()) {
   return days;
 }
 
+export function formatMonthYear(iso) {
+  const [y, m] = iso.split("-").map(Number);
+  const dt = new Date(y, m - 1, 1);
+  return dt.toLocaleDateString([], { month: "long", year: "numeric" });
+}
+
