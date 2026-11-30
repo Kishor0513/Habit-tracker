@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { addDays, isoToday, startOfISOWeek, formatMonthYear } from '../lib/date.js';
 import { isDueOn } from '../lib/habits.js';
 import { useLifeData } from '../state/useLifeData.js';
+import AppIcon from '../components/AppIcon.jsx';
 
 function buildMonth(anchor) {
 	const [year, month] = anchor.slice(0, 7).split('-').map(Number);
